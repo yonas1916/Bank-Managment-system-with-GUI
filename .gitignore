@@ -1,0 +1,40 @@
+### Compiled Class Files ###
+*.class
+target/
+build/
+bin/
+out/
+
+### Binary Data & Generated Statements ###
+*.dat
+statement_*.txt
+
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+### VS Code ###
+.vscode/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### OS Files ###
+.DS_Store
+Thumbs.db
