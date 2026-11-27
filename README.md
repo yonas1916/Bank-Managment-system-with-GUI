@@ -1,5 +1,10 @@
 # VaultBank - Bank Management System
 
+![Java](https://img.shields.io/badge/Java-17%2B-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Tests](https://img.shields.io/badge/Tests-Passing-brightgreen)
+![Contributions](https://img.shields.io/badge/Contributions-Welcome-orange)
+
 A robust, enterprise-style **Bank Management System** written in Java, featuring both a modern **Swing Desktop GUI** and an interactive **Terminal CLI**.
 
 ---
@@ -50,39 +55,65 @@ BankManagementSystem/
 │   │   ├── BankService.java    # Core banking logic, customer & account management
 │   │   ├── FileService.java    # Binary serialization (.dat) & CSV exports
 │   │   └── StatementPrinter.java # Text statement generation & running balances
-│   └── gui/                    # Graphical User Interface
-│       └── BankGUI.java        # Modern Swing GUI application
+│   ├── gui/                    # Graphical User Interface
+│   │   └── BankGUI.java        # Modern Swing GUI application
+│   └── test/                   # Automated Verification Test Suite
+│       └── BankSystemTest.java # Core banking logic and rule tests
 ├── accounts.csv                # Exported accounts dataset
 ├── customers.csv               # Exported customers dataset
 ├── transactions.csv            # Exported transactions dataset
+├── run-gui.sh                  # One-click launcher for GUI
+├── run-cli.sh                  # One-click launcher for CLI
+├── CONTRIBUTING.md             # Contribution guidelines
 └── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Quick Start
 
 ### Prerequisites
 * **Java Development Kit (JDK) 17** or higher.
 
-### Compilation
-To compile the entire project:
+### Quick Launch Scripts
+
+Run the GUI with one command:
 ```bash
-cd BankManagementSystem
+./run-gui.sh
+```
+
+Run the interactive CLI with one command:
+```bash
+./run-cli.sh
+```
+
+---
+
+## 🧪 Running Automated Tests
+
+Run the built-in test suite to verify all business rules:
+```bash
 javac -d out/production/BankManagementSystem $(find src -name "*.java")
+java -cp out/production/BankManagementSystem test.BankSystemTest
 ```
 
-### Running the Application
-
-#### 1. Launch Modern GUI (Default)
-```bash
-java -cp out/production/BankManagementSystem Main
-```
-*(Or launch directly from `src/`: `cd src && javac Main.java && java Main`)*
-
-#### 2. Launch Terminal CLI
-```bash
-java -cp out/production/BankManagementSystem Main --cli
+Expected output:
+```text
+=========================================
+  RUNNING VAULTBANK VERIFICATION TESTS   
+=========================================
+  [PASS] Checking account overdraft withdrawal ($300 from $100)
+  [PASS] Checking account blocks exceeding overdraft limit
+  [PASS] Savings account valid withdrawal
+  [PASS] Savings account rejects overdraft
+  [PASS] Fixed Deposit blocks ongoing deposits
+  [PASS] Fixed Deposit blocks early withdrawal before maturity
+  [PASS] Atomic transfer updates balances correctly
+  [PASS] Transfer logs exactly one record per account
+  [PASS] Closing account with negative balance is blocked
+=========================================
+  TEST RESULTS: 9 / 9 PASSED
+=========================================
 ```
 
 ---
@@ -92,6 +123,11 @@ java -cp out/production/BankManagementSystem Main --cli
 * **Debt Protection:** Overdrawn accounts cannot be closed until debts are settled.
 * **Ledger Integrity:** Atomic transfer operations prevent double-recording and log directional `TRANSFER_IN` and `TRANSFER_OUT` events.
 * **Data Persistence:** Automatic binary serialization with CSV export compatibility.
+
+---
+
+## 🤝 Contributing
+Contributions, issues, and feature requests are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ---
 
