@@ -17,6 +17,10 @@ public class BankSystemTest {
         testFixedDepositProtection();
         testAtomicTransfer();
         testDebtClosurePrevention();
+        testTransferValidation();
+        testZeroBalanceClosure();
+        testInvalidAmountsAndMinimumDeposit();
+        testCustomerSearch();
 
         System.out.println("=========================================");
         System.out.printf("  TEST RESULTS: %d / %d PASSED%n", passed, total);
@@ -103,5 +107,51 @@ public class BankSystemTest {
         // Attempting to close debt account must fail
         boolean closed = service.closeAccount(a);
         check("Closing account with negative balance is blocked", !closed);
+    }
+
+    private static void testTransferValidation() {
+        BankService service = new BankService();
+        String c1 = service.addCustomer("Transfer Guard", "guard@test.com", "0900000004", "Branch 4");
+        String savings = service.createSavingsAccount(c1, 500.0);
+        String fd = service.createFixedDepositAccount(c1, 1000.0, 6);
+
+        boolean selfTransferBlocked = !service.transfer(savings, savings, 50.0);
+        check("Self-transfer to the same account is blocked", selfTransferBlocked);
+
+        boolean fdTransferBlocked = !service.transfer(savings, fd, 100.0);
+        check("Transfer into Fixed Deposit account is blocked", fdTransferBlocked);
+    }
+
+    private static void testZeroBalanceClosure() {
+        BankService service = new BankService();
+        String c = service.addCustomer("Zero Close", "zero@test.com", "0900000005", "Branch 5");
+        String a = service.createCheckingAccount(c, 0.0);
+
+        boolean closed = service.closeAccount(a);
+        Account acc = service.getAccount(a);
+        check("Closing account with zero balance succeeds", closed && acc != null && !acc.isActive());
+    }
+
+    private static void testInvalidAmountsAndMinimumDeposit() {
+        BankService service = new BankService();
+        String c = service.addCustomer("Amount Guard", "amount@test.com", "0900000006", "Branch 6");
+
+        String belowMinSavings = service.createSavingsAccount(c, SavingsAccount.MINIMUM_INITIAL_DEPOSIT - 1.0);
+        check("Savings account rejects initial deposit below minimum", belowMinSavings == null);
+
+        String a = service.createCheckingAccount(c, 100.0);
+        boolean negDeposit = !service.deposit(a, -50.0);
+        boolean zeroWithdraw = !service.withdraw(a, 0.0);
+        check("Negative deposit and zero withdrawal are rejected", negDeposit && zeroWithdraw);
+    }
+
+    private static void testCustomerSearch() {
+        BankService service = new BankService();
+        String cId = service.addCustomer("Unique Searchable", "unique.search@test.com", "0999888777", "Branch 7");
+
+        boolean foundByName = service.searchCustomers("searchable").stream()
+                .anyMatch(cust -> cId.equals(cust.getCustomerId()));
+        boolean emptyQueryEmpty = service.searchCustomers("   ").isEmpty() && service.searchCustomers(null).isEmpty();
+        check("Customer search matches case-insensitively and ignores blank queries", foundByName && emptyQueryEmpty);
     }
 }
