@@ -53,12 +53,12 @@ public class FixedDepositAccount extends Account {
 
     @Override
     public boolean canWithdraw(double amount) {
-        return LocalDateTime.now().isAfter(maturityDate);
+        return isActive && amount > 0 && amount <= balance && isMatured();
     }
 
     @Override
     public boolean withdraw(double amount) {
-        if (!isActive || amount <= 0 || !canWithdraw(amount) || amount > balance) {
+        if (!canWithdraw(amount)) {
             return false;
         }
         balance -= amount;

@@ -75,6 +75,12 @@ public class BankSystemTest {
         // Fixed deposit cannot withdraw before maturity
         boolean withdrawBlocked = !fd.withdraw(100.0);
         check("Fixed Deposit blocks early withdrawal before maturity", withdrawBlocked);
+
+        // Matured fixed deposit must still enforce balance and positive-amount bounds on canWithdraw/transferOut
+        FixedDepositAccount maturedFd = new FixedDepositAccount("CUST103", 1000.0, -1);
+        boolean overBalanceBlocked = !maturedFd.canWithdraw(1500.0) && !maturedFd.transferOut(1500.0, "ACC999");
+        boolean validMaturedAllowed = maturedFd.canWithdraw(500.0);
+        check("Matured Fixed Deposit blocks over-balance withdrawal and transferOut", overBalanceBlocked && validMaturedAllowed);
     }
 
     private static void testAtomicTransfer() {
